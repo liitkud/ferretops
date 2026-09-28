@@ -148,9 +148,9 @@ The palette uses low-chroma paper and ink, with clay for direction and separate 
 
 ## Layout
 
-The desktop workspace pairs a fixed 246px ink rail with a flexible content field. Pages use a readable maximum width of 1360px and a consistent left-to-right sequence: page title and action, returned counts or metadata, then the task content. Rule buckets form a two-column grid; record tables retain their relationship to their column labels.
+The desktop workspace pairs a sticky 246px ink rail with a flexible content field. Pages use a readable maximum width of 1360px and a consistent left-to-right sequence: page title and action, returned counts or metadata, then the task content. Rule buckets form a two-column grid; record tables retain their relationship to their column labels.
 
-At 820px and below, the rail becomes a compact horizontal header and navigation row. At 680px and below, two-column forms and rule groups stack, the workflow becomes a vertical route, summary values use two columns, and validation rows become labeled records rather than forcing a wide table across the screen. Keep keyboard focus visible at every breakpoint.
+At 820px and below, the rail becomes a sticky compact horizontal header with horizontally scrollable navigation; its caption and bottom note/action are hidden. At 680px and below, two-column forms, upload content, rule groups, and landing sections stack; the workflow becomes a vertical route, summary values use two columns, review actions fill their row, and the overview validation table becomes labeled records rather than forcing a wide table across the screen. Policy detail summaries also stack into two columns. Keep keyboard focus visible at every breakpoint.
 
 ## Elevation & Depth
 
@@ -172,7 +172,7 @@ Panels use a 12px radius, controls 7px, and small status labels 5px. Use circula
 ### Status Labels
 
 - **Shape:** Compact 5px radius, 25px minimum height, one state color and one text label.
-- **Meaning:** Green is pass/approved, ochre is review/pending, oxide is blocked/rejected, and gray is neutral/complete.
+- **Meaning:** Green identifies LOW risk or an approved/completed action, ochre identifies MID risk or pending review, and oxide identifies HIGH risk or a failed/rejected outcome. Gray identifies neutral metadata. Verdict and workflow status are separate values and remain separately labeled.
 - **Rule:** Never rely on color alone. Do not report “online” unless a health response confirms it.
 
 ### Panels and Records
@@ -191,6 +191,22 @@ Panels use a 12px radius, controls 7px, and small status labels 5px. Use circula
 
 - **Style:** Pale ochre strip with a flask icon and explicit “Sample data” label.
 - **Behavior:** Keep the notice visible while the view contains fallback data. Disable approve/reject actions in sample mode.
+
+### Shipped Interaction States
+
+- **Overview:** Refresh reloads validations and policy sources. Loading, empty, and API error states replace unavailable record content. Validation and source counts show zero for an empty response and an em dash while unavailable; the review count is the filtered queue length, which is zero while records are unavailable.
+- **Review:** Only MID validations with `pending` status appear in the queue. Approve and reject call the corresponding API action, then reload the overview. Both actions are disabled in sample mode and while that validation is being submitted.
+- **Manual validation:** The rule selector loads from the API. Submission shows a waiting state while the page polls the returned validation every two seconds, stopping when it is no longer pending or a request fails.
+- **Ingestion:** The task page polls backend status every two seconds and renders the returned percentage and stage. The static overview route describes the workflow; it is not live progress.
+- **Upload:** The file chooser accepts PDF, Markdown, and plain text. The drop zone also opens the chooser, accepts a dropped file, and reports upload errors or a task link after ingestion starts.
+
+### Accessibility
+
+- Keep the global keyboard skip link, semantic page headings, navigation labels, and `aria-current="page"` on the selected workspace route.
+- Keep visible `:focus-visible` outlines on buttons, links, and form controls. Icons that repeat adjacent text are hidden from assistive technology.
+- Use live or alert regions for asynchronous results and errors. Ingestion progress exposes a labeled progressbar; manual validation announces its waiting state and returned verdict.
+- Pair every status color with visible status text. Sample mode uses a polite status notice; review controls expose disabled state.
+- Respect `prefers-reduced-motion`; spinners, transitions, and progress animations reduce to near-instant motion.
 
 ## Do's and Don'ts
 

@@ -23,4 +23,8 @@ Preserve the existing API-backed approve/reject path and the upload, policy, and
 
 ## States and layout
 
-Represent loading, unavailable, empty, pending, returned, and sample-data states in plain language. Keep six stations evenly spaced in the wide layout and stack them in process order on narrow screens. Convert validation records into labeled rows on narrow screens.
+The page loads validations and policy sources together. Show an em dash for validation and source counts while unavailable, zero for an empty returned list, and explicit loading, empty, or API error messages. The review queue includes only MID validations whose status is `pending`; its count is zero while records are unavailable. Successful approve/reject requests reload the records. Disable those actions in sample mode and while a decision request is in flight. Recent records show the returned verdict, workflow status, timestamp, reasoning, and activity-log state.
+
+Keep six stations evenly spaced in the wide layout and stack them in process order below 680px. At 820px, the sticky sidebar becomes a horizontal header with scrollable navigation. Convert validation records into labeled rows below 680px.
+
+Preserve the global skip link, named navigation and page landmarks, visible keyboard focus, text labels alongside verdict colors, and polite loading/sample announcements. Respect reduced-motion preferences for control transitions and the refresh indicator.
