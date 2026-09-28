@@ -1,13 +1,11 @@
 import type { Metadata } from "next";
 
 export const metadata: Metadata = {
-  title: "Command Console",
-  description:
-    "Real-time compliance verdicts, violation tracking, and human-in-the-loop approvals in one unified workspace.",
+  title: "Operations overview",
+  description: "Inspect policy sources, validation records, and pending operator reviews.",
   openGraph: {
-    title: "Command Console | FerretOPS",
-    description:
-      "Real-time compliance verdicts, violation tracking, and human-in-the-loop approvals in one unified workspace.",
+    title: "Operations overview | FerretOPS",
+    description: "Inspect policy sources, validation records, and pending operator reviews.",
   },
 };
 

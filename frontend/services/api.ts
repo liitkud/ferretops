@@ -216,17 +216,32 @@ export const apiFetch = async <T>(
   path: string,
   init?: RequestInit,
 ): Promise<T> => {
-  console.log(`${API_BASE}${path}`);
-  const res = await fetch(`${API_BASE}${path}`, init);
-  if (!res.ok) throw new Error(res.statusText);
+  let res: Response;
+  try {
+    res = await fetch(`${API_BASE}${path}`, init);
+  } catch (cause) {
+    if (typeof window === "undefined" || API_BASE === "/api") throw cause;
+    res = await fetch(`/api${path}`, init);
+  }
+  if (!res.ok) {
+    const payload: unknown = await res.json().catch(() => null);
+    const detail =
+      payload && typeof payload === "object" && "detail" in payload &&
+      typeof payload.detail === "string"
+        ? payload.detail
+        : res.statusText || `Request failed (${res.status})`;
+    throw new Error(detail);
+  }
+  if (typeof window !== "undefined") {
+    const mode = res.headers.get("x-ferretops-data-mode") === "demo" ? "demo" : "live";
+    window.dispatchEvent(new CustomEvent("ferretops:data-mode", { detail: { mode } }));
+  }
   return res.json();
 };
 
 // Legacy compatibility for the user's specific snippet request
-export const api = async (path: string) => {
-  const res = await fetch(`${API_BASE}${path}`);
-  if (!res.ok) throw new Error(res.statusText);
-  return res.json();
+export const api = async <T = unknown>(path: string): Promise<T> => {
+  return apiFetch<T>(path);
 };
 
 // ── Helpers ────────────────────────────────────────────

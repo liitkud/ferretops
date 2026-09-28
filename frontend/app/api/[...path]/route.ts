@@ -134,6 +134,15 @@ const mockValidations = [
   },
 ];
 
+function demoResponse(body: unknown) {
+  return NextResponse.json(body, {
+    headers: {
+      "x-ferretops-data-mode": "demo",
+      "cache-control": "no-store",
+    },
+  });
+}
+
 async function handleProxyOrFallback(
   req: NextRequest,
   { params }: { params: Promise<{ path?: string[] }> },
@@ -176,33 +185,33 @@ async function handleProxyOrFallback(
 
   // Fallback endpoint handling
   if (endpoint === "health" || endpoint === "status") {
-    return NextResponse.json({ status: "healthy" });
+    return demoResponse({ status: "healthy", demo_mode: true });
   }
 
   if (endpoint === "regulation") {
-    return NextResponse.json(mockRegulations);
+    return demoResponse(mockRegulations);
   }
 
   if (endpoint.startsWith("regulation/")) {
     const id = endpoint.split("/")[1];
-    return NextResponse.json({
+    return demoResponse({
       ...mockManifest,
       meta: { ...mockManifest.meta, source_uuid: id },
     });
   }
 
   if (endpoint === "reg" || endpoint === "corp" || endpoint === "manifest") {
-    return NextResponse.json(mockManifest);
+    return demoResponse(mockManifest);
   }
 
   if (endpoint === "validate") {
     if (req.method === "POST") {
-      return NextResponse.json({
+      return demoResponse({
         validation_id: `val-${Math.floor(1000 + Math.random() * 9000)}`,
         status: "complete",
       });
     }
-    return NextResponse.json(mockValidations);
+    return demoResponse(mockValidations);
   }
 
   if (endpoint.startsWith("validate/")) {
@@ -215,11 +224,11 @@ async function handleProxyOrFallback(
       created_at: new Date().toISOString(),
       status: "complete",
     };
-    return NextResponse.json(match);
+    return demoResponse(match);
   }
 
   if (endpoint === "ingest") {
-    return NextResponse.json({
+    return demoResponse({
       task_id: `task-${Date.now()}`,
       status: "complete",
     });
@@ -227,7 +236,7 @@ async function handleProxyOrFallback(
 
   if (endpoint.startsWith("ingest/")) {
     const id = endpoint.split("/")[1];
-    return NextResponse.json({
+    return demoResponse({
       task_id: id,
       status: "complete",
       progress_pct: 100,
@@ -236,7 +245,7 @@ async function handleProxyOrFallback(
     });
   }
 
-  return NextResponse.json({
+  return demoResponse({
     status: "healthy",
     endpoint: `/${endpoint}`,
     message: "FerretOPS Edge Proxy Active",

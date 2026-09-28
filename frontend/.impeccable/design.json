@@ -1,0 +1,98 @@
+{
+  "schemaVersion": 2,
+  "generatedAt": "2026-09-28T00:00:00+08:00",
+  "title": "Design System: FerretOPS",
+  "extensions": {
+    "colorMeta": {
+      "paper": { "role": "neutral", "displayName": "Field Paper", "tonalRamp": ["#fbfbf8", "#f3f3ef", "#e9eae4"] },
+      "surface": { "role": "surface", "displayName": "Record Stock", "tonalRamp": ["#ffffff", "#fbfbf8", "#f5f6f1"] },
+      "ink": { "role": "text", "displayName": "Carbon Ink", "tonalRamp": ["#405156", "#182327", "#111a1d"] },
+      "signal": { "role": "primary", "displayName": "Kiln Signal", "tonalRamp": ["#f5e6dc", "#b7562b", "#92401f"] },
+      "pass": { "role": "success", "displayName": "Quiet Pass", "tonalRamp": ["#e4eee8", "#356452"] },
+      "review": { "role": "warning", "displayName": "Review Ochre", "tonalRamp": ["#f3ead7", "#8a5a1e"] },
+      "block": { "role": "error", "displayName": "Stop Oxide", "tonalRamp": ["#f4e6e3", "#8f3934"] }
+    },
+    "typographyMeta": {
+      "display": { "displayName": "Inter Display", "purpose": "Task and page headings." },
+      "body": { "displayName": "Inter Body", "purpose": "Operator instructions and product copy." },
+      "data": { "displayName": "Geist Mono", "purpose": "Identifiers, code, timestamps, and measured values." }
+    },
+    "shadows": [],
+    "motion": [
+      { "name": "control-response", "value": "background-color 150ms ease, border-color 150ms ease, color 150ms ease", "purpose": "Quiet response for controls and navigation." },
+      { "name": "reported-progress", "value": "width 300ms ease", "purpose": "Interpolate only backend-reported ingestion progress." }
+    ],
+    "breakpoints": [
+      { "name": "mobile-navigation", "value": "820px" },
+      { "name": "narrow-content", "value": "680px" }
+    ]
+  },
+  "components": [
+    {
+      "name": "Primary action",
+      "kind": "button",
+      "refersTo": "button-primary",
+      "description": "Filled clay action for the main task on a page.",
+      "html": "<button class=\"ds-primary\" type=\"button\">Add policy</button>",
+      "css": ".ds-primary{min-height:39px;padding:0 13px;border:1px solid var(--signal);border-radius:7px;background:var(--signal);color:#fff;font:600 13px Inter,Arial,sans-serif;cursor:pointer;transition:background-color 150ms ease,border-color 150ms ease}.ds-primary:hover{border-color:var(--signal-pressed);background:var(--signal-pressed)}.ds-primary:focus-visible{outline:3px solid color-mix(in srgb,var(--signal) 55%,transparent);outline-offset:2px}.ds-primary:disabled{cursor:wait;opacity:.6}"
+    },
+    {
+      "name": "Secondary action",
+      "kind": "button",
+      "refersTo": "button-secondary",
+      "description": "Outlined action for navigation or a secondary task.",
+      "html": "<a class=\"ds-secondary\" href=\"#\">View policies</a>",
+      "css": ".ds-secondary{display:inline-flex;align-items:center;min-height:39px;padding:0 13px;border:1px solid var(--line-strong);border-radius:7px;background:var(--surface);color:var(--ink);font:600 13px Inter,Arial,sans-serif;text-decoration:none;transition:background-color 150ms ease}.ds-secondary:hover{background:var(--surface-muted)}.ds-secondary:focus-visible{outline:3px solid color-mix(in srgb,var(--signal) 55%,transparent);outline-offset:2px}"
+    },
+    {
+      "name": "Text field",
+      "kind": "input",
+      "refersTo": "field",
+      "description": "Plain field for identifiers or short operator context.",
+      "html": "<label class=\"ds-field-label\" for=\"sample-field\">Repository</label><input class=\"ds-field\" id=\"sample-field\" value=\"api-service\" />",
+      "css": ".ds-field-label{display:block;margin-bottom:7px;color:var(--ink);font:620 12px/1.3 Inter,Arial,sans-serif}.ds-field{width:100%;min-height:42px;padding:10px 12px;border:1px solid var(--line-strong);border-radius:7px;background:#fff;color:var(--ink);font:400 14px/1.45 Inter,Arial,sans-serif}.ds-field:focus-visible{outline:3px solid color-mix(in srgb,var(--signal) 55%,transparent);outline-offset:2px}"
+    },
+    {
+      "name": "Verdict label",
+      "kind": "chip",
+      "refersTo": "status-review",
+      "description": "Compact text-and-color state label.",
+      "html": "<span class=\"ds-review\">Pending review</span>",
+      "css": ".ds-review{display:inline-flex;align-items:center;gap:7px;min-height:25px;padding:2px 8px;border:1px solid #dbc9a4;border-radius:5px;background:var(--review-wash);color:var(--review);font:620 11px/1.3 Inter,Arial,sans-serif}.ds-review:before{width:6px;height:6px;border-radius:50%;background:currentColor;content:\"\"}"
+    },
+    {
+      "name": "Work panel",
+      "kind": "card",
+      "refersTo": "panel",
+      "description": "Flat bordered surface for a related task or set of records.",
+      "html": "<section class=\"ds-panel\"><h3>Waiting for review</h3><p>One validation needs a decision.</p></section>",
+      "css": ".ds-panel{padding:19px;border:1px solid var(--line);border-radius:12px;background:var(--surface);color:var(--ink)}.ds-panel h3{margin:0;font:640 15px/1.35 Inter,Arial,sans-serif}.ds-panel p{margin:8px 0 0;color:var(--ink-soft);font:400 13px/1.55 Inter,Arial,sans-serif}"
+    },
+    {
+      "name": "Workflow checkpoint",
+      "kind": "custom",
+      "description": "A named station on the policy-to-verdict route.",
+      "html": "<div class=\"ds-stop\"><span>3</span><div><strong>Pre-push scan</strong><small>Check staged changes locally</small></div></div>",
+      "css": ".ds-stop{display:flex;align-items:flex-start;gap:11px;color:var(--ink)}.ds-stop>span{display:grid;place-items:center;width:27px;height:27px;border:1px solid var(--line-strong);border-radius:50%;background:var(--surface);color:var(--signal);font:400 10px Geist Mono,monospace}.ds-stop strong{display:block;margin-top:3px;font:650 12px/1.35 Inter,Arial,sans-serif}.ds-stop small{display:block;margin-top:5px;color:var(--muted);font:400 11px/1.45 Inter,Arial,sans-serif}"
+    },
+    {
+      "name": "Sample data notice",
+      "kind": "custom",
+      "description": "Persistent notice that prevents fallback records from appearing live.",
+      "html": "<aside class=\"ds-sample\" role=\"status\"><strong>Sample data</strong><span>Generated preview records, not live compliance evidence.</span></aside>",
+      "css": ".ds-sample{display:flex;gap:9px;padding:9px 18px;border-bottom:1px solid #dbc9a4;background:var(--review-wash);color:#6e491a;font:400 11px/1.4 Inter,Arial,sans-serif}.ds-sample strong{font-weight:700}"
+    }
+  ],
+  "narrative": {
+    "northStar": "The Quality Traveler",
+    "overview": "FerretOPS carries policy through named operations toward a recorded verdict. Its industrial quality-traveler grammar uses pale stock, ink, a distinct ferret profile, and a checkpoint route. Real task data leads; the interface never simulates activity.",
+    "keyCharacteristics": ["Quiet, light work surfaces", "Dark ink navigation rail", "Clay signal reserved for next action", "Verdict state always has a label", "Generated fallback data stays visibly marked"],
+    "rules": [
+      { "name": "The Evidence Label Rule", "body": "Label every fallback response as sample data and disable review decisions in that mode.", "section": "colors" },
+      { "name": "The Signal Rule", "body": "Use clay for primary action and active station only.", "section": "colors" },
+      { "name": "The Data Mono Rule", "body": "Reserve Geist Mono for exact identifiers and values.", "section": "typography" }
+    ],
+    "dos": ["Use actual records and counts.", "Keep controls clear and state labels explicit."],
+    "donts": ["Invent evidence or activity.", "Use neon, glow, or decorative grid patterns.", "Rely on color alone to communicate verdicts."]
+  }
+}

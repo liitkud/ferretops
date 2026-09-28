@@ -1,13 +1,11 @@
 import type { Metadata } from "next";
 
 export const metadata: Metadata = {
-  title: "Upload & Ingest Policy",
-  description:
-    "Ingest statutory PDFs or markdown constitutions into compiled compliance rules.",
+  title: "Add a policy source",
+  description: "Upload a policy document and follow its ingestion progress.",
   openGraph: {
-    title: "Upload & Ingest Policy | FerretOPS",
-    description:
-      "Ingest statutory PDFs or markdown constitutions into compiled compliance rules.",
+    title: "Add a policy source | FerretOPS",
+    description: "Upload a policy document and follow its ingestion progress.",
   },
 };
 

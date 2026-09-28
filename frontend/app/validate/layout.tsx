@@ -1,13 +1,11 @@
 import type { Metadata } from "next";
 
 export const metadata: Metadata = {
-  title: "Risk & Code Validator",
-  description:
-    "Simulate and test code snippets against active governance manifests and deterministic regex rules.",
+  title: "Validate a change",
+  description: "Check a code snippet against a compiled governance rule.",
   openGraph: {
-    title: "Risk & Code Validator | FerretOPS",
-    description:
-      "Simulate and test code snippets against active governance manifests and deterministic regex rules.",
+    title: "Validate a change | FerretOPS",
+    description: "Check a code snippet against a compiled governance rule.",
   },
 };
 

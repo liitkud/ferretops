@@ -1,13 +1,11 @@
 import type { Metadata } from "next";
 
 export const metadata: Metadata = {
-  title: "Policy Dashboard & Manifest",
-  description:
-    "Governance rule buckets, regex-enforceable constraints, and active statutory regulations.",
+  title: "Policies & rules",
+  description: "Browse ingested policy sources and their compiled governance rules.",
   openGraph: {
-    title: "Policy Dashboard & Manifest | FerretOPS",
-    description:
-      "Governance rule buckets, regex-enforceable constraints, and active statutory regulations.",
+    title: "Policies & rules | FerretOPS",
+    description: "Browse ingested policy sources and their compiled governance rules.",
   },
 };
 

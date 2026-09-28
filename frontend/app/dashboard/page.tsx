@@ -1,185 +1,189 @@
 "use client";
 
-import { useEffect, useState } from "react";
-import {
-  apiClient,
-  type ComplianceMetrics,
-  type ValidationResult,
-  type RegulationSummary,
-} from "@/services/api";
-import MetricCard from "@/components/ui/MetricCard";
-import ViolationsTable from "@/components/violations/ViolationsTable";
-import HITLApprovalCard from "@/components/hitl/HITLApprovalCard";
-import PolicyDragAndDrop from "@/components/policy/PolicyDragandDrop";
-import PipelineActivity from "@/components/pipeline/PipelineActivity";
-import {
-  ScanSearch,
-  ShieldCheck,
-  AlertTriangle,
-  UserCheck,
-  FileText,
-  RefreshCw,
-  WifiOff,
-} from "lucide-react";
+import { useCallback, useEffect, useState } from "react";
+import Link from "next/link";
+import { ArrowRight, Check, RefreshCw, Upload, X } from "lucide-react";
+import { apiClient, type RegulationSummary, type ValidationResult } from "@/services/api";
 
-function computeMetrics(
-  validations: ValidationResult[],
-  regulations: RegulationSummary[],
-): ComplianceMetrics {
-  const total = validations.length;
-  const lowCount = validations.filter((v) => v.verdict === "LOW").length;
-  const passRate = total > 0 ? Math.round((lowCount / total) * 1000) / 10 : 0;
+function formatDate(value: string) {
+  const date = new Date(value);
+  return Number.isNaN(date.valueOf()) ? "Date unavailable" : date.toLocaleString(undefined, { dateStyle: "medium", timeStyle: "short" });
+}
 
-  // "Today" filter
-  const todayStr = new Date().toISOString().slice(0, 10);
-  const todayViolations = validations.filter(
-    (v) => v.verdict === "HIGH" && v.created_at.startsWith(todayStr),
+function verdictClass(verdict: ValidationResult["verdict"]) {
+  return verdict === "LOW" ? "status status-pass" : verdict === "MID" ? "status status-review" : "status status-block";
+}
+
+function WorkflowRoute() {
+  const stages = [
+    { title: "Policy intake", detail: "Upload a policy document" },
+    { title: "Extract & categorize", detail: "Compile rules into A1–C" },
+    { title: "Pre-push scan", detail: "Check staged changes locally" },
+    { title: "Human review", detail: "Resolve uncertain findings" },
+    { title: "Verdict record", detail: "Keep the decision trail" },
+  ];
+
+  return (
+    <section className="panel" aria-labelledby="workflow-title">
+      <div className="panel-head">
+        <div>
+          <h2 className="panel-title" id="workflow-title">From policy to verdict</h2>
+          <p className="panel-note">The documented path from policy intake to a recorded decision.</p>
+        </div>
+        <span className="status status-neutral">Workflow</span>
+      </div>
+      <ol className="pipeline-route">
+        {stages.map((stage, index) => (
+          <li className="pipeline-stop" key={stage.title}>
+            <span className="pipeline-node" aria-hidden="true">{index + 1}</span>
+            <div>
+              <h3>{stage.title}</h3>
+              <p>{stage.detail}</p>
+            </div>
+          </li>
+        ))}
+      </ol>
+    </section>
   );
-  const pendingApprovals = validations.filter((v) => v.verdict === "MID");
-
-  return {
-    totalScans: total,
-    passRate,
-    violationsToday: todayViolations.length,
-    pendingApprovals: pendingApprovals.length,
-    policiesIngested: regulations.length,
-    avgScanTime: "n/a",
-  };
 }
 
 export default function DashboardPage() {
-  const [metrics, setMetrics] = useState<ComplianceMetrics | null>(null);
-  const [refreshing, setRefreshing] = useState(false);
+  const [validations, setValidations] = useState<ValidationResult[] | null>(null);
+  const [regulations, setRegulations] = useState<RegulationSummary[] | null>(null);
   const [error, setError] = useState<string | null>(null);
-  const [activeTaskId, setActiveTaskId] = useState<string | undefined>();
+  const [loading, setLoading] = useState(true);
+  const [refreshing, setRefreshing] = useState(false);
+  const [actioning, setActioning] = useState<string | null>(null);
+  const [demoMode, setDemoMode] = useState(false);
 
-  const load = async () => {
+  const load = useCallback(async () => {
     setRefreshing(true);
     setError(null);
     try {
-      const [validations, regulations] = await Promise.all([
+      const [records, sources] = await Promise.all([
         apiClient.getValidations(),
         apiClient.getRegulations(),
       ]);
-
-      setMetrics(computeMetrics(validations, regulations));
-    } catch (e) {
-      console.error("[FerretOPS] API unavailable:", e);
-      setMetrics(null);
-      setError("Backend unavailable. Dashboard data cannot be loaded.");
+      setValidations(records);
+      setRegulations(sources);
+    } catch (cause) {
+      setValidations(null);
+      setRegulations(null);
+      setError(cause instanceof Error ? cause.message : "Could not load records from the backend.");
     } finally {
+      setLoading(false);
       setRefreshing(false);
+    }
+  }, []);
+
+  useEffect(() => { void load(); }, [load]);
+  useEffect(() => {
+    const onDataMode = (event: Event) => setDemoMode((event as CustomEvent<{ mode: "demo" | "live" }>).detail.mode === "demo");
+    window.addEventListener("ferretops:data-mode", onDataMode);
+    return () => window.removeEventListener("ferretops:data-mode", onDataMode);
+  }, []);
+
+  const decide = async (id: string, action: "approve" | "reject") => {
+    if (demoMode) return;
+    setActioning(id);
+    setError(null);
+    try {
+      if (action === "approve") await apiClient.approveHITL(id);
+      else await apiClient.rejectHITL(id);
+      await load();
+    } catch (cause) {
+      setError(cause instanceof Error ? cause.message : `Could not ${action} this validation.`);
+    } finally {
+      setActioning(null);
     }
   };
 
-  useEffect(() => {
-    load();
-  }, []);
+  const pending = validations?.filter((item) => item.verdict === "MID" && item.status === "pending") ?? [];
+  const recent = validations?.slice().sort((a, b) => b.created_at.localeCompare(a.created_at)).slice(0, 6) ?? [];
 
   return (
-    <div className="min-w-0 flex-1 overflow-y-auto bg-[#131313]">
-      {/* Header */}
-      <header className="sticky top-0 z-10 flex items-center justify-between border-b border-[#343434] bg-[#131313]/95 px-4 py-4 backdrop-blur-sm sm:px-6">
-        <div>
-          <p className="ops-label text-[#4d8eff]">FerretOPS / Command Console</p>
-          <h1 className="mt-1 font-[family-name:var(--font-geist-sans)] text-lg font-bold text-[#f1f1f1]">
-            Compliance Dashboard
-          </h1>
-          <p className="mt-1 text-xs text-[#8e8e8e]">
-            Policy enforcement, verdicts, and operator action in one workspace
-          </p>
+    <main className="page-wrap">
+      <header className="page-head">
+        <div className="page-head-copy">
+          <h1 className="page-title">Operations overview</h1>
+          <p className="page-description">Follow policy intake, inspect validation decisions, and resolve the cases waiting for review.</p>
         </div>
-        <div className="flex items-center gap-3">
-          {!error && (
-            <span className="flex items-center gap-1.5 rounded-sm border border-[#4edea3]/40 bg-[#4edea3]/10 px-2 py-1 font-mono text-[10px] text-[#4edea3]">
-              <span className="h-1.5 w-1.5 animate-pulse rounded-full bg-[#4edea3]" />
-              System Online
-            </span>
-          )}
-          <button
-            onClick={load}
-            disabled={refreshing}
-            aria-label="Refresh dashboard metrics and violations"
-            className="rounded-sm border border-[#343434] p-2 text-[#8e8e8e] transition-colors hover:border-[#4d8eff]/60 hover:bg-[#202020] hover:text-[#adc6ff] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#4d8eff] disabled:opacity-50"
-          >
-            <RefreshCw size={14} className={refreshing ? "animate-spin" : ""} />
+        <div className="page-actions">
+          <button type="button" className="btn" onClick={() => void load()} disabled={refreshing} aria-label="Refresh overview">
+            <RefreshCw size={15} className={refreshing ? "animate-spin" : ""} /> Refresh
           </button>
+          <Link className="btn btn-primary" href="/upload"><Upload size={15} /> Add policy</Link>
         </div>
       </header>
 
-      <main className="space-y-4 p-4 sm:space-y-6 sm:p-6">
-        {error && (
-          <div
-            role="alert"
-            aria-live="assertive"
-            className="flex items-center gap-3 rounded-sm border border-[#ff5451]/50 bg-[#ff5451]/10 p-4"
-          >
-            <WifiOff size={18} className="shrink-0 text-[#ff5451]" />
-            <p className="text-sm text-[#ffb3ad]">{error}</p>
+      <div className="content-stack">
+        {error && <div className="error-state" role="alert">Could not refresh the overview: {error}</div>}
+
+        <section className="summary-strip" aria-label="Loaded record counts" aria-busy={loading}>
+          <div className="summary-item"><span className="summary-value">{validations?.length ?? "—"}</span><span className="summary-label">Validation records</span></div>
+          <div className="summary-item"><span className="summary-value">{pending.length}</span><span className="summary-label">Awaiting operator review</span></div>
+          <div className="summary-item"><span className="summary-value">{regulations?.length ?? "—"}</span><span className="summary-label">Policy sources ingested</span></div>
+        </section>
+
+        <WorkflowRoute />
+
+        <section className="panel" id="approvals" aria-labelledby="approvals-title">
+          <div className="panel-head">
+            <div>
+              <h2 className="panel-title" id="approvals-title">Waiting for review</h2>
+              <p className="panel-note">Medium-risk validations can be approved or rejected by an operator.{demoMode ? " Sample mode disables these decisions." : ""}</p>
+            </div>
+            <span className="status status-review">{pending.length} pending</span>
           </div>
-        )}
+          {loading ? <p className="empty-state" aria-live="polite">Loading validation records…</p> : pending.length === 0 ? (
+            <p className="empty-state">No validations are waiting for review.</p>
+          ) : (
+            <ul className="review-list">
+              {pending.map((item) => (
+                <li className="review-item" key={item.validation_id}>
+                  <div className="review-copy">
+                    <span className="status status-review">Medium risk · pending</span>
+                    <p>{item.reasoning || "This validation needs an operator decision."}</p>
+                    <span className="data-mono muted">{item.validation_id} · {formatDate(item.created_at)}</span>
+                  </div>
+                  <div className="review-actions">
+                    <button className="btn btn-pass" type="button" disabled={demoMode || actioning === item.validation_id} onClick={() => void decide(item.validation_id, "approve")}><Check size={14} /> Approve</button>
+                    <button className="btn btn-block" type="button" disabled={demoMode || actioning === item.validation_id} onClick={() => void decide(item.validation_id, "reject")}><X size={14} /> Reject</button>
+                  </div>
+                </li>
+              ))}
+            </ul>
+          )}
+        </section>
 
-        {/* KPI Cards */}
-        {metrics ? (
-          <div className="grid grid-cols-2 gap-2 sm:gap-3 lg:grid-cols-3 xl:grid-cols-5">
-            <MetricCard
-              title="Total Scans"
-              value={metrics.totalScans.toLocaleString()}
-              icon={ScanSearch}
-              variant="default"
-            />
-            <MetricCard
-              title="Pass Rate"
-              value={`${metrics.passRate}%`}
-              icon={ShieldCheck}
-              variant="success"
-            />
-            <MetricCard
-              title="Violations Today"
-              value={metrics.violationsToday}
-              icon={AlertTriangle}
-              variant="danger"
-            />
-            <MetricCard
-              title="Pending Approvals"
-              value={metrics.pendingApprovals}
-              icon={UserCheck}
-              variant="warning"
-            />
-            <MetricCard
-              title="Policies Ingested"
-              value={metrics.policiesIngested}
-              icon={FileText}
-              variant="default"
-            />
+        <section className="panel" aria-labelledby="records-title">
+          <div className="panel-head">
+            <div>
+              <h2 className="panel-title" id="records-title">Recent validation records</h2>
+              <p className="panel-note">Verdicts returned by the backend validation workflow.</p>
+            </div>
+            <Link className="btn btn-quiet records-action" href="/validate">Run a check <ArrowRight size={14} /></Link>
           </div>
-        ) : (
-          <div
-            className="grid grid-cols-2 gap-2 sm:gap-3 lg:grid-cols-3 xl:grid-cols-5"
-            aria-busy="true"
-            aria-label="Loading dashboard metrics"
-          >
-            {[...Array(5)].map((_, i) => (
-              <div
-                key={i}
-                className="h-28 animate-pulse rounded-sm border border-[#343434] bg-[#191919]"
-              />
-            ))}
-          </div>
-        )}
-
-        {/* Violations table */}
-        <ViolationsTable />
-
-        {/* Two-column: HITL + Pipeline */}
-        <div className="grid gap-4 lg:grid-cols-2 lg:gap-6">
-          <HITLApprovalCard />
-          <PipelineActivity taskId={activeTaskId} />
-        </div>
-
-        {/* Policy Repository */}
-        <PolicyDragAndDrop onIngestStart={setActiveTaskId} />
-      </main>
-    </div>
+          {loading ? <p className="empty-state">Loading validation records…</p> : recent.length === 0 ? (
+            <p className="empty-state">No validation records are available yet. Use the CLI or run a manual check.</p>
+          ) : (
+            <div className="table-scroll">
+              <table className="data-table compact-table" aria-label="Recent validation records">
+                <thead><tr><th>Validation</th><th>Decision</th><th>Status</th><th>Created</th><th>Record</th></tr></thead>
+                <tbody>{recent.map((item) => (
+                  <tr key={item.validation_id}>
+                    <td data-label="Validation"><span className="data-mono">{item.validation_id}</span><p className="record-reason">{item.reasoning || "No explanation returned."}</p></td>
+                    <td data-label="Decision"><span className={verdictClass(item.verdict)}>{item.verdict} risk</span></td>
+                    <td data-label="Status"><span className="status status-neutral">{item.status}</span></td>
+                    <td data-label="Created">{formatDate(item.created_at)}</td>
+                    <td data-label="Record">{item.activity_logged ? <span className="status status-pass">Logged</span> : <span className="status status-neutral">Not logged</span>}</td>
+                  </tr>
+                ))}</tbody>
+              </table>
+            </div>
+          )}
+        </section>
+      </div>
+    </main>
   );
 }

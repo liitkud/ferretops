@@ -1,113 +1,63 @@
 "use client";
 
-import {
-  LayoutDashboard,
-  Shield,
-  FileCheck,
-  ChevronLeft,
-  ChevronRight,
-} from "lucide-react";
-import { useState } from "react";
+import { ClipboardList, LayoutDashboard, ScanSearch, Upload } from "lucide-react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { UploadCTA, ValidateCTA } from "./CTAButton";
 
 const navItems = [
-  { icon: LayoutDashboard, label: "Command Console", href: "/dashboard" },
-  { icon: Shield, label: "Policy Dashboard", href: "/policy" },
-  { icon: FileCheck, label: "Validate", href: "/validate" },
+  { icon: LayoutDashboard, label: "Overview", href: "/dashboard" },
+  { icon: ClipboardList, label: "Policies", href: "/policy" },
+  { icon: ScanSearch, label: "Validate", href: "/validate" },
 ];
 
+export function BrandMark({ className = "brand-glyph" }: { className?: string }) {
+  return (
+    <svg aria-hidden="true" viewBox="0 0 40 40" fill="none" className={className}>
+      <path d="M4.5 12.2c4.2-2.1 8.7.6 9.3 5.6 2.1-2.7 5.2-4.1 9.1-4.1h4.5c2.6-3.7 5.5-4.8 8.4-3.5l-2.3 4.3c3 1.9 4.8 4.5 5.6 7.7l-5.7-.3c-2 3.7-5.2 5.5-9.8 5.5h-7.9c-1.3 2.5-3.1 4.1-5.5 5.4l-.4-6c-4.2-1.8-6.5-5-6.5-9.3 0-2 .4-3.8 1.2-5.3Z" stroke="currentColor" strokeWidth="1.9" strokeLinejoin="round" />
+      <circle cx="29.4" cy="17.3" r="1.1" fill="currentColor" />
+      <path d="m37.2 21.8 2 .1M36.7 23.9l2 .8M36.4 25.7l1.8 1" stroke="currentColor" strokeWidth="1" strokeLinecap="round" />
+    </svg>
+  );
+}
+
 export default function Sidebar() {
-  const [collapsed, setCollapsed] = useState(false);
   const pathname = usePathname();
 
-  // Keep landing page completely fullscreen
-  if (pathname === "/" || pathname === "/landing") {
-    return null;
-  }
+  if (pathname === "/" || pathname === "/landing") return null;
 
   return (
-    <aside
-      aria-label="Sidebar navigation"
-      className={`ops-sidebar flex shrink-0 flex-col border-r border-[#343434] bg-[#171717] transition-all duration-300 ${
-        collapsed ? "w-16" : "w-60"
-      }`}
-    >
-      {/* Logo */}
-      <div className="sidebar-brand flex h-16 items-center gap-3 border-b border-[#343434] px-4">
-        <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-sm border border-[#4d8eff] bg-[#4d8eff]/15 font-mono text-sm font-bold text-[#adc6ff]">
-          F
-        </div>
-        {!collapsed && (
-          <div className="overflow-hidden">
-            <p className="font-mono text-sm font-bold tracking-wide text-[#f1f1f1]">
-              FerretOPS
-            </p>
-            <p className="ops-label text-[#737373]">Operations Console</p>
-          </div>
-        )}
-      </div>
+    <aside className="app-sidebar" aria-label="FerretOPS workspace">
+      <Link href="/dashboard" className="brand-lockup" aria-label="FerretOPS overview">
+        <BrandMark />
+        <span>
+          <span className="brand-name block">FerretOPS</span>
+          <span className="brand-caption block">Policy operations</span>
+        </span>
+      </Link>
 
-      {/* Nav (analytics / read-only) */}
-      <nav aria-label="Main console navigation" className="sidebar-nav flex flex-1 flex-col space-y-1 px-2 py-4">
-        {!collapsed && (
-          <p className="ops-label px-3 pb-1 font-semibold text-[#737373]">
-            Analytics
-          </p>
-        )}
-        {navItems.map((item) => {
-          const isActive =
-            pathname === item.href ||
-            (item.href !== "/" && (pathname?.startsWith(item.href) ?? false));
+      <p className="nav-group-label">Workspace</p>
+      <nav className="sidebar-nav" aria-label="Main navigation">
+        {navItems.map(({ icon: Icon, label, href }) => {
+          const active = pathname === href || (href !== "/dashboard" && pathname.startsWith(href));
           return (
             <Link
-              key={item.label}
-              href={item.href}
-              aria-current={isActive ? "page" : undefined}
-              className={`flex items-center gap-3 rounded-sm border px-3 py-2 text-sm font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#4d8eff] ${
-                isActive
-                  ? "border-[#4d8eff]/40 bg-[#4d8eff]/10 text-[#adc6ff]"
-                  : "border-transparent text-[#8e8e8e] hover:border-[#343434] hover:bg-[#202020] hover:text-[#f1f1f1]"
-              }`}
-              title={collapsed ? item.label : undefined}
+              key={href}
+              href={href}
+              className="nav-link"
+              aria-current={active ? "page" : undefined}
             >
-              <item.icon size={18} className="shrink-0" />
-              {!collapsed && <span>{item.label}</span>}
+              <Icon size={17} strokeWidth={1.8} aria-hidden="true" />
+              <span>{label}</span>
             </Link>
           );
         })}
       </nav>
 
-      {/* Action CTAs */}
-      <div className="sidebar-actions space-y-2 border-t border-[#343434] px-2 py-3">
-        {!collapsed && (
-          <p className="ops-label px-1 pb-1 font-semibold text-[#737373]">
-            Actions
-          </p>
-        )}
-        <UploadCTA
-          size="sm"
-          label={collapsed ? "" : "Upload Policy"}
-          className={`w-full justify-center ${collapsed ? "px-2" : ""}`}
-        />
-        <ValidateCTA
-          size="sm"
-          label={collapsed ? "" : "Validate"}
-          className={`w-full justify-center ${collapsed ? "px-2" : ""}`}
-        />
-      </div>
-
-      {/* Collapse toggle */}
-      <div className="sidebar-toggle border-t border-[#343434] p-2">
-        <button
-          onClick={() => setCollapsed((c) => !c)}
-          aria-expanded={!collapsed}
-          aria-label={collapsed ? "Expand sidebar navigation" : "Collapse sidebar navigation"}
-          className="flex w-full items-center justify-center rounded-sm p-2 text-[#737373] transition-colors hover:bg-[#202020] hover:text-[#f1f1f1] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#4d8eff]"
-        >
-          {collapsed ? <ChevronRight size={16} /> : <ChevronLeft size={16} />}
-        </button>
+      <div className="sidebar-bottom">
+        <p className="sidebar-note">Turn policy into checks that run where code changes.</p>
+        <Link href="/upload" className="sidebar-action">
+          <Upload size={15} aria-hidden="true" /> Add policy
+        </Link>
       </div>
     </aside>
   );

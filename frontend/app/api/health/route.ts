@@ -5,12 +5,14 @@ export async function GET() {
   if (backendBase) {
     try {
       const res = await fetch(`${backendBase.replace(/\/$/, "")}/health`);
-      if (res.ok) {
-        return NextResponse.json(await res.json());
-      }
+      if (res.ok) return NextResponse.json(await res.json());
     } catch {
-      // Fallback below
+      // Use the visibly marked sample response when the backend is unavailable.
     }
   }
-  return NextResponse.json({ status: "healthy" });
+
+  return NextResponse.json(
+    { status: "healthy", demo_mode: true },
+    { headers: { "x-ferretops-data-mode": "demo", "cache-control": "no-store" } },
+  );
 }

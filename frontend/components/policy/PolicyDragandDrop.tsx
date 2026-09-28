@@ -35,21 +35,21 @@ export default function PolicyDragAndDrop({
   const fileInputRef = useRef<HTMLInputElement>(null);
 
   useEffect(() => {
-    api("/regulation")
-      .then((p: RegulationSummary[]) => setPolicies(p))
+    api<RegulationSummary[]>("/regulation")
+      .then((p) => setPolicies(p))
       .catch(() => setError("Backend unavailable. Policy repository cannot be loaded."))
       .finally(() => setLoading(false));
   }, []);
 
   const pollStatus = useCallback(async (taskId: string) => {
     try {
-      const status: IngestStatus = await api(`/ingest/${taskId}`);
+      const status = await api<IngestStatus>(`/ingest/${taskId}`);
       setIngestStatus(status);
       if (status.status !== "complete" && status.status !== "failed") {
         setTimeout(() => pollStatus(taskId), 2000);
       } else if (status.status === "complete") {
         // Refresh list
-        const updated = await api("/regulation");
+        const updated = await api<RegulationSummary[]>("/regulation");
         setPolicies(updated);
       }
     } catch (err) {

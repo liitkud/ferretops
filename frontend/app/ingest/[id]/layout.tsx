@@ -1,13 +1,11 @@
 import type { Metadata } from "next";
 
 export const metadata: Metadata = {
-  title: "Ingestion Pipeline Status",
-  description:
-    "Real-time extraction, deduplication, and classification progress tracker.",
+  title: "Policy ingestion",
+  description: "Follow the backend ingestion stages for a policy document.",
   openGraph: {
-    title: "Ingestion Pipeline Status | FerretOPS",
-    description:
-      "Real-time extraction, deduplication, and classification progress tracker.",
+    title: "Policy ingestion | FerretOPS",
+    description: "Follow the backend ingestion stages for a policy document.",
   },
 };
 
