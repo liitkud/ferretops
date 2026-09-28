@@ -12,10 +12,10 @@ This workstream replaces the mismatched frontend with a coherent policy operatio
 
 ## Current state
 
-- Frontend routes use the FerretOPS identity, restrained paper and ink palette, compact status language, and a static five-stage policy workflow.
+- Frontend routes use the FerretOPS identity, restrained paper and ink palette, compact status language, and a static six-stage policy workflow.
 - `frontend/PRODUCT.md` and `frontend/DESIGN.md` are authoritative for frontend product context and design rules.
 - API-backed actions remain available, including upload, manual validation, ingestion polling, and medium-risk review.
-- Demo fallback responses carry `x-ferretops-data-mode: demo`; the interface labels sample data and disables review actions in demo mode.
+- Demo fallback responses carry `x-ferretops-data-mode: demo`; the interface labels sample data and disables review actions in demo mode. The sample HIGH finding is terminal; the dashboard explains HIGH blocks locally while MID can wait for review.
 - Live backend responses continue through the existing proxy path.
 
 ## What shipped
@@ -36,8 +36,8 @@ This workstream replaces the mismatched frontend with a coherent policy operatio
 
 ## Open follow-ups
 
-- [ ] Have the project owner run the fresh Impeccable finish review against the attached render screenshots.
-- [ ] Review any finish-review feedback before merging this branch.
+- [x] Fresh Impeccable finish review completed; the six-stage flow and HIGH/MID behavior correction are incorporated.
+- [ ] Project owner confirms the corrected desktop and mobile captures before merging.
 
 ## How to verify
 
@@ -52,4 +52,5 @@ This workstream replaces the mismatched frontend with a coherent policy operatio
 - [x] Main working routes and primary actions remain reachable.
 - [x] UI has a documented, consistent design system and product context.
 - [x] Sample fallback records are visibly labeled and cannot be mistaken for live evidence.
-- [ ] Owner finish review completed.
+- [x] Owner finish review correction incorporated and recaptured.
+- [ ] Final corrected captures approved.

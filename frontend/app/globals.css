@@ -183,7 +183,7 @@ textarea.field-control { min-height: 185px; resize: vertical; font-family: var(-
 .workflow-step[data-state="done"] { border-color: var(--pass); background: var(--pass); color: #fff; }
 .workflow-step[data-state="active"] { border-color: var(--signal); color: var(--signal); }
 .workflow-copy { padding-bottom: 25px; }
-.pipeline-route { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); list-style: none; margin: 0; padding: 22px 18px 24px; }
+.pipeline-route { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); list-style: none; margin: 0; padding: 22px 14px 24px; }
 .pipeline-stop { position: relative; display: flex; gap: 11px; padding: 0 12px 0 0; }
 .pipeline-stop:not(:last-child)::after { position: absolute; top: 13px; left: 27px; right: 0; height: 1px; background: var(--line-strong); content: ""; }
 .pipeline-node { z-index: 1; display: grid; place-items: center; width: 27px; height: 27px; flex: none; border: 1px solid var(--line-strong); border-radius: 50%; background: var(--surface); color: var(--signal); font-family: var(--font-geist-mono), monospace; font-size: 10px; }

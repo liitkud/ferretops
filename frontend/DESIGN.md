@@ -184,7 +184,7 @@ Panels use a 12px radius, controls 7px, and small status labels 5px. Use circula
 ### Workflow Route
 
 - **Character:** A straight checkpoint line on wide screens and a vertical line on narrow screens.
-- **Stations:** Policy intake → extraction and categorization → pre-push scan/backend validation → optional human review → verdict record.
+- **Stations:** Policy intake → extraction and categorization → pre-push scan → backend validation → optional human review → verdict record. HIGH findings block the local push; MID findings can wait for operator review.
 - **State:** Show progress only when an API response reports it. A static overview route explains the process without pretending it is currently running.
 
 ### Sample Data Notice

@@ -114,7 +114,7 @@ const mockValidations = [
     reasoning: "Detected unmasked AWS credential pattern in configuration file.",
     activity_logged: true,
     created_at: new Date().toISOString(),
-    status: "pending",
+    status: "complete",
   },
   {
     validation_id: "val-9802",

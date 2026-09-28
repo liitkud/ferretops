@@ -19,7 +19,8 @@ function WorkflowRoute() {
     { title: "Policy intake", detail: "Upload a policy document" },
     { title: "Extract & categorize", detail: "Compile rules into A1–C" },
     { title: "Pre-push scan", detail: "Check staged changes locally" },
-    { title: "Human review", detail: "Resolve uncertain findings" },
+    { title: "Backend validation", detail: "Return a verdict for uncertain findings" },
+    { title: "Human review", detail: "Optional: resolve medium-risk findings" },
     { title: "Verdict record", detail: "Keep the decision trail" },
   ];
 
@@ -131,7 +132,7 @@ export default function DashboardPage() {
           <div className="panel-head">
             <div>
               <h2 className="panel-title" id="approvals-title">Waiting for review</h2>
-              <p className="panel-note">Medium-risk validations can be approved or rejected by an operator.{demoMode ? " Sample mode disables these decisions." : ""}</p>
+              <p className="panel-note">High-risk findings block the local push. Medium-risk findings can wait for operator review.{demoMode ? " Sample mode disables these decisions." : ""}</p>
             </div>
             <span className="status status-review">{pending.length} pending</span>
           </div>
