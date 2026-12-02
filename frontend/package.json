@@ -1,0 +1,37 @@
+{
+  "name": "ferretops-frontend",
+  "version": "0.1.0",
+  "private": true,
+  "scripts": {
+    "dev": "next dev",
+    "build": "next build",
+    "cloudflare:build": "opennextjs-cloudflare build",
+    "cloudflare:check": "node scripts/cloudflare-compat.mjs",
+    "cloudflare:preview": "wrangler dev --local",
+    "start": "next start",
+    "lint": "eslint",
+    "test": "node --test tests/*.test.mjs",
+    "test:e2e": "playwright test"
+  },
+  "dependencies": {
+    "lucide-react": "^1.14.0",
+    "next": "16.2.11",
+    "pdfjs-dist": "^6.4.299",
+    "react": "19.2.4",
+    "react-dom": "19.2.4"
+  },
+  "devDependencies": {
+    "@axe-core/playwright": "^4.14.0",
+    "@opennextjs/cloudflare": "1.20.2",
+    "@playwright/test": "1.58.2",
+    "@tailwindcss/postcss": "^4",
+    "@types/node": "^20",
+    "@types/react": "^19",
+    "@types/react-dom": "^19",
+    "eslint": "^9",
+    "eslint-config-next": "16.2.11",
+    "tailwindcss": "^4",
+    "typescript": "^5",
+    "wrangler": "4.119.0"
+  }
+}

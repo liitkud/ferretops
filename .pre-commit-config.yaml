@@ -1,0 +1,74 @@
+# works after install: `prek install` or `pre-commit install`
+# or as standalone: `prek` or `pre-commit`
+# triggers before commits. if any here fails, you won't be able to commit it
+# `git add .` then try to do the commit again
+# before you commit, stash changes you don't want to be included yet.
+# handling both pre-commit changes alongside local changes is a pain.
+
+# checks for type, formatting errors
+repos:
+  - repo: https://github.com/pre-commit/pre-commit-hooks
+    rev: v6.0.0
+    hooks:
+      - id: check-case-conflict
+      - id: check-merge-conflict
+      - id: check-toml
+      - id: check-yaml
+      - id: end-of-file-fixer
+        exclude: "(status\\.json|\\.min\\.js)$"
+      - id: trailing-whitespace
+        exclude: "stress_phystoken|\\.py|cover$"
+
+  - repo: https://github.com/Yelp/detect-secrets
+    rev: v1.5.0
+    hooks:
+      - id: detect-secrets
+        args: ["--baseline", ".secrets.baseline", "scan"]
+        exclude: (migrations/|tests/|.*\.lock|pnpm-lock\.yaml|package-lock\.json)$
+        # exclude migrations and tests: too messy to add granular exclusions
+        # and lockfiles: file too large to work on
+
+  # python tests
+  - repo: https://github.com/astral-sh/ruff-pre-commit
+    rev: v0.9.0
+    hooks:
+      - id: ruff
+        args: [--fix, --config, backend/pyproject.toml]
+        files: ^backend
+      - id: ruff-format
+        args: [--config, backend/pyproject.toml]
+        files: ^backend
+
+  # Run ty from the locked backend environment. The external ty hook creates
+  # its own environment and does not use backend/uv.lock.
+  - repo: local
+    hooks:
+      - id: ty-check
+        name: ty check
+        entry: uv run --directory backend --frozen ty check
+        language: system
+        files: ^backend
+        pass_filenames: false
+  # - repo: https://github.com/pypa/pip-audit
+  #   rev: v2.7.3
+  #   hooks:
+  #     - id: pip-audit
+  #       args: [ '--local' ] # Security stuff, find a way for this to not yell. for now this goes to actions/
+
+  - repo: local
+    hooks:
+      - id: prettier
+        name: Prettier
+        entry: bash -c 'cd frontend && pnpm exec prettier -w --cache --ignore-unknown "${@#frontend/}"' --
+        language: system
+        types_or:
+          [javascript, jsx, ts, tsx, css, scss, html, json, yaml, markdown]
+        pass_filenames: true
+        files: ^frontend/
+        exclude: pnpm-lock\.yaml$
+
+  - repo: https://github.com/jorisroovers/gitlint
+    rev: v0.19.1
+    hooks:
+      - id: gitlint
+        stages: [commit-msg]
