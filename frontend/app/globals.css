@@ -1,0 +1,98 @@
+@import "tailwindcss";
+
+/* Design tokens stay unlayered so they override Tailwind's theme defaults (radius, fonts). */
+@import "./styles/tokens.css";
+
+/* Component CSS sits in the components layer so Tailwind utilities can always override it. */
+@import "./styles/fo-bundle.css" layer(components);
+@import "./styles/fo-app.css" layer(components);
+
+/* Point the token font families at the self-hosted next/font faces set on <html> in app/layout.tsx. */
+:root {
+  --font-display: var(--font-bricolage), "Geist", system-ui, sans-serif;
+  --font-sans: var(--font-geist-sans), system-ui, -apple-system, "Segoe UI", sans-serif;
+  --font-mono: var(--font-geist-mono), ui-monospace, "SFMono-Regular", Menlo, monospace;
+  color-scheme: dark;
+}
+[data-theme="light"] {
+  color-scheme: light;
+}
+
+/*
+  Tokens as Tailwind classes: bg-bg-000, text-ink-200, border-line-100, text-fur, bg-fur-soft,
+  text-ok / text-danger, text-gate / text-cycle / text-ledger, font-heading / font-sans / font-mono.
+*/
+@theme inline {
+  --color-bg-000: var(--bg-000);
+  --color-bg-100: var(--bg-100);
+  --color-bg-200: var(--bg-200);
+  --color-bg-inset: var(--bg-inset);
+  --color-line-100: var(--line-100);
+  --color-line-200: var(--line-200);
+  --color-ink-100: var(--ink-100);
+  --color-ink-200: var(--ink-200);
+  --color-ink-300: var(--ink-300);
+  --color-fur: var(--fur);
+  --color-fur-hover: var(--fur-hover);
+  --color-on-fur: var(--on-fur);
+  --color-fur-text: var(--fur-text);
+  --color-fur-soft: var(--fur-soft);
+  --color-gate: var(--gate);
+  --color-gate-soft: var(--gate-soft);
+  --color-cycle: var(--cycle);
+  --color-cycle-soft: var(--cycle-soft);
+  --color-ledger: var(--ledger);
+  --color-ledger-soft: var(--ledger-soft);
+  --color-ok: var(--ok);
+  --color-ok-soft: var(--ok-soft);
+  --color-warn: var(--warn);
+  --color-warn-soft: var(--warn-soft);
+  --color-danger: var(--danger);
+  --color-danger-soft: var(--danger-soft);
+  --color-info: var(--info);
+  --color-info-soft: var(--info-soft);
+  --color-focus: var(--focus);
+
+  --font-heading: var(--font-display);
+  --font-sans: var(--font-sans);
+  --font-mono: var(--font-mono);
+
+  --radius-pill: var(--radius-pill);
+}
+
+/* Hairline borders (0.0625rem). Tailwind's bare `border` is a pixel width, so use these instead. */
+@utility border-hair {
+  border-width: 0.0625rem;
+}
+@utility border-t-hair {
+  border-top-width: 0.0625rem;
+}
+@utility border-b-hair {
+  border-bottom-width: 0.0625rem;
+}
+@utility border-l-hair {
+  border-left-width: 0.0625rem;
+}
+@utility border-r-hair {
+  border-right-width: 0.0625rem;
+}
+
+/* Global focus ring (spec §8): never removed. */
+@layer base {
+  :focus-visible {
+    outline: 0.125rem solid var(--focus);
+    outline-offset: 0.125rem;
+  }
+}
+
+/* Reduced motion: nothing moves, final state shows. */
+@media (prefers-reduced-motion: reduce) {
+  *,
+  ::before,
+  ::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}
