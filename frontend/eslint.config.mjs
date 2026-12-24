@@ -14,6 +14,8 @@ const eslintConfig = defineConfig([
     "next-env.d.ts",
     ".open-next/**",
     ".wrangler/**",
+    // Vendored/static assets served as-is (e.g. public/pdf/pdf.worker.min.mjs):
+    "public/**",
   ]),
 ]);
 

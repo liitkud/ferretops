@@ -111,7 +111,9 @@ class CategorizerService:
                   if test_pass does not literally match pattern.
                 """
                 # Use asyncio.wait_for for strict timeout if SDK timeout isn't enough
-                response = await asyncio.wait_for(self.llm.ainvoke(prompt), timeout=50.0)
+                response = await asyncio.wait_for(
+                    self.llm.ainvoke(prompt), timeout=50.0
+                )
 
                 raw_content = response.content
                 if not isinstance(raw_content, str):

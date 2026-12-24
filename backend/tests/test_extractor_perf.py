@@ -115,7 +115,9 @@ def test_batch_embedding_cache_get_or_compute_batch():
 
     # 3. Partial run: 1 new text, 2 cached texts
     partial_inputs = ["apple", "dragonfruit", "cherry"]
-    embeddings3 = cache.get_or_compute_batch(partial_inputs, mock_embed, model_name="m1")
+    embeddings3 = cache.get_or_compute_batch(
+        partial_inputs, mock_embed, model_name="m1"
+    )
     assert call_count == 2
     assert len(embeddings3) == 3
     assert embeddings3[0] == embeddings1[0]  # "apple" from cache

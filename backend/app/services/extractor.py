@@ -157,7 +157,11 @@ class BatchEmbeddingCache:
     ):
         self.default_ttl = default_ttl
         self.maxsize = maxsize
-        self._cache = cache if cache is not None else TTLCache(default_ttl=default_ttl, maxsize=maxsize)
+        self._cache = (
+            cache
+            if cache is not None
+            else TTLCache(default_ttl=default_ttl, maxsize=maxsize)
+        )
         self._lock = threading.Lock()
         self._hits = 0
         self._misses = 0
@@ -315,4 +319,3 @@ def get_embedding_cache() -> BatchEmbeddingCache:
 def clear_embedding_cache() -> None:
     """Clear the global embedding cache."""
     embedding_cache.clear()
-
