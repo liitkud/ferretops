@@ -12,7 +12,8 @@ const worker = {
       }
 
       const origin = new URL(env.APP_ORIGIN);
-      const target = new URL(`${url.pathname}${url.search}`, origin);
+      const appPath = url.pathname.slice(APP_PATH.length) || "/";
+      const target = new URL(`${appPath}${url.search}`, origin);
       return fetch(new Request(target, request));
     }
 
