@@ -6,7 +6,6 @@ const COLUMNS: { label: string; links: { label: string; href: string }[] }[] = [
   {
     label: "Product",
     links: [
-      { label: "Pricing", href: "/pricing" },
       { label: "Security", href: "/security" },
     ],
   },

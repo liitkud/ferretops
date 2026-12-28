@@ -3,7 +3,6 @@ export const SETTINGS_TABS = [
   { id: "account", label: "Account" },
   { id: "workspace", label: "Workspace" },
   { id: "members", label: "Members" },
-  { id: "billing", label: "Billing" },
   { id: "notifications", label: "Notifications" },
   { id: "api-keys", label: "API keys" },
   { id: "integrations", label: "Integrations" },
