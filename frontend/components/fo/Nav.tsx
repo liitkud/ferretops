@@ -1,6 +1,8 @@
 "use client";
 
 import Link from "next/link";
+
+const appPath = process.env.NEXT_PUBLIC_APP_VARIANT === "docker" ? "" : "/app";
 import { usePathname } from "next/navigation";
 import Logo from "./Logo";
 
@@ -41,10 +43,10 @@ export default function Nav({ active }: { active?: NavPage }) {
           ))}
         </nav>
         <div className="flex items-center gap-2">
-          <Link href="/sign-in" className="fo-btn fo-btn--ghost h-11">
+          <Link href={`${appPath}/sign-in`} className="fo-btn fo-btn--ghost h-11">
             Sign in
           </Link>
-          <Link href="/sign-in?mode=sign-up" className="fo-btn fo-btn--primary h-11">
+          <Link href={`${appPath}/sign-in?mode=sign-up`} className="fo-btn fo-btn--primary h-11">
             Start free
           </Link>
         </div>

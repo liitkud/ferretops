@@ -1,5 +1,7 @@
 import Link from "next/link";
 
+const appPath = process.env.NEXT_PUBLIC_APP_VARIANT === "docker" ? "" : "/app";
+
 // Closing call to action: same primary action as the hero, plus pricing.
 export default function ClosingCta() {
   return (
@@ -13,7 +15,7 @@ export default function ClosingCta() {
         </p>
         <div className="flex flex-wrap justify-center gap-3">
           <Link
-            href="/sign-in?mode=sign-up"
+            href={`${appPath}/sign-in?mode=sign-up`}
             className="fo-btn fo-btn--primary h-[2.875rem] px-[1.375rem] text-[0.9375rem] no-underline"
           >
             Upload a policy

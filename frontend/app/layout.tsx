@@ -26,7 +26,7 @@ const description =
 
 export const metadata: Metadata = {
   metadataBase: new URL(
-    process.env.NEXT_PUBLIC_APP_URL || "https://complyaigent.ferretops.dev",
+    process.env.NEXT_PUBLIC_APP_URL || "https://ferretops.kuyacarlo.dev",
   ),
   title: {
     default: "FerretOps",
@@ -52,7 +52,7 @@ export const metadata: Metadata = {
   openGraph: {
     type: "website",
     locale: "en_US",
-    url: "https://complyaigent.ferretops.dev",
+    url: process.env.NEXT_PUBLIC_APP_URL || "https://ferretops.kuyacarlo.dev",
     siteName: "FerretOps",
     title: "FerretOps",
     description,
