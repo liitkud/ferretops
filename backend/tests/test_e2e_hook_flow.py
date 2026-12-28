@@ -5,12 +5,9 @@ Exercises the same shape the `pg scan` CLI sends (diff text as
 API surface, inside a real temporary git repository.
 """
 
-import io
-import json
 import os
 import subprocess
 from pathlib import Path
-from uuid import uuid4
 
 from fastapi.testclient import TestClient
 from sqlmodel import Session
@@ -51,7 +48,9 @@ def _git(repo: Path, *args: str) -> str:
     return result.stdout
 
 
-def test_hook_payload_flows_through_api_to_verdict(client: TestClient, session: Session, tmp_path):
+def test_hook_payload_flows_through_api_to_verdict(
+    client: TestClient, session: Session, tmp_path
+):
     # 1. Seed a scannable governance rule the way ingestion would.
     task = IngestionTask(source_hash="e2e-hash", source_name="policy.md")
     session.add(task)

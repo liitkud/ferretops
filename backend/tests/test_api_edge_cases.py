@@ -5,7 +5,7 @@ from uuid import uuid4
 
 import pytest
 from fastapi.testclient import TestClient
-from sqlmodel import Session, select
+from sqlmodel import Session
 
 from app.models.rule import (
     GovernanceRule,
@@ -15,7 +15,6 @@ from app.models.rule import (
     SourceCategory,
 )
 from app.models.task import IngestionTask, TaskStatus
-from app.services.logger import ActivityLog
 
 
 def _make_rule(session: Session, **overrides) -> GovernanceRule:
@@ -218,7 +217,11 @@ def test_validate_patch_on_simulation_log_404(client: TestClient):
     # simulate log id 404s by querying activity stream.
     assert sim.status_code == 200
     logs = client.get("/activity").json()
-    sim_log = next(l for l in logs if l["action"] == "regulatory_simulation")
+    sim_log = next(
+        log_entry
+        for log_entry in logs
+        if log_entry["action"] == "regulatory_simulation"
+    )
     log_id = sim_log["id"]
     res = client.patch(f"/validate/{log_id}", json={"action": "approve"})
     assert res.status_code == 404
@@ -277,7 +280,9 @@ def test_simulate_get_with_non_simulation_log_id_404(client: TestClient):
         json={"code_snippet": "print('ok')", "rule_id": str(uuid4())},
     )
     logs = client.get("/activity").json()
-    val_log = next(l for l in logs if l["action"] == "risk_validation")
+    val_log = next(
+        log_entry for log_entry in logs if log_entry["action"] == "risk_validation"
+    )
     res = client.get(f"/simulate/{val_log['id']}")
     assert res.status_code == 404
 
