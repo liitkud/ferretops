@@ -50,15 +50,9 @@ services:
       - backend
     restart: unless-stopped
 
-  tunnel:
-    image: docker.io/cloudflare/cloudflared:latest
-    container_name: ferretops_tunnel
-    command: ["tunnel", "--no-autoupdate", "run"]
-    env_file:
-      - ../.env.tunnel
-    depends_on:
-      - frontend
-    restart: unless-stopped
-
 volumes:
   pgdata_prod:
+
+networks:
+  default:
+    name: ferretops-app
