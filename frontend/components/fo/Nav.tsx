@@ -2,7 +2,6 @@
 
 import Link from "next/link";
 
-const appPath = process.env.NEXT_PUBLIC_APP_VARIANT === "docker" ? "" : "/app";
 import { usePathname } from "next/navigation";
 import Logo from "./Logo";
 
@@ -17,7 +16,7 @@ function pageFromPath(path: string): NavPage {
   return LINKS.find((l) => path === l.href || path.startsWith(`${l.href}/`))?.id ?? "home";
 }
 
-// Marketing header: logo, Security / Docs, and sign in.
+// Marketing header: logo, Security, Docs, and the self-host setup action.
 // `active` overrides the page detected from the URL.
 export default function Nav({ active }: { active?: NavPage }) {
   const pathname = usePathname();
@@ -42,8 +41,8 @@ export default function Nav({ active }: { active?: NavPage }) {
           ))}
         </nav>
         <div className="flex items-center gap-2">
-          <Link href={`${appPath}/sign-in`} className="fo-btn fo-btn--ghost h-11">
-            Sign in
+          <Link href="/docs" className="fo-btn fo-btn--primary h-11">
+            Self-host FerretOps
           </Link>
         </div>
       </div>

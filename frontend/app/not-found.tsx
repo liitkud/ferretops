@@ -24,7 +24,7 @@ export default function NotFound() {
           </Link>
         </div>
         <p className="m-0 text-center text-sm text-ink-300">
-          Still stuck? <a href="mailto:support@[DOMAIN]">Email support</a>
+          Need setup instructions? <Link href="/docs">Read the self-host guide</Link>
         </p>
       </div>
     </AuthFrame>

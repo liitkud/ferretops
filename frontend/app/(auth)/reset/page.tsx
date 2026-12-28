@@ -1,8 +1,8 @@
 import type { Metadata } from "next";
-import ResetFlow from "@/components/auth/ResetFlow";
+import { redirect } from "next/navigation";
 
-export const metadata: Metadata = { title: "Reset password" };
+export const metadata: Metadata = { title: "Self-host FerretOps" };
 
 export default function ResetPage() {
-  return <ResetFlow />;
+  redirect("/docs");
 }

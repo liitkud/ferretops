@@ -1,7 +1,6 @@
 import Link from "next/link";
 import Logo from "./Logo";
 
-// `#` entries are stub links with no target yet (spec §10): Changelog, Status, About, Contact, Privacy.
 const COLUMNS: { label: string; links: { label: string; href: string }[] }[] = [
   {
     label: "Product",
@@ -13,22 +12,12 @@ const COLUMNS: { label: string; links: { label: string; href: string }[] }[] = [
     label: "Developers",
     links: [
       { label: "Docs", href: "/docs" },
-      { label: "CLI reference", href: "/docs" },
-      { label: "Changelog", href: "#" },
-      { label: "Status", href: "#" },
-    ],
-  },
-  {
-    label: "Company",
-    links: [
-      { label: "About", href: "#" },
-      { label: "Contact", href: "#" },
-      { label: "Privacy", href: "#" },
+      { label: "Source code", href: "https://github.com/liitkud/ferretops" },
     ],
   },
 ];
 
-// Marketing footer (Footer.dc.html): brand + tagline, three link columns, © line. No status badge.
+// Marketing footer: brand, working destinations, and copyright.
 export default function Footer() {
   return (
     <footer className="border-t-hair border-line-100 bg-bg-000 font-sans text-ink-200">
@@ -39,8 +28,7 @@ export default function Footer() {
               <Logo size="footer" />
             </Link>
             <p className="m-0 text-sm leading-[1.375rem] text-ink-300">
-              Turns compliance documents into checks that run in your code, your infra and your
-              team.
+              A self-hosted compliance workflow for policies, code, and human review.
             </p>
           </div>
           {COLUMNS.map((col) => (

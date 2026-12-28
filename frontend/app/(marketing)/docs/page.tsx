@@ -1,26 +1,23 @@
-import { Info } from "lucide-react";
-import DocsSidebar from "@/components/marketing/DocsSidebar";
+import Link from "next/link";
 import DocsToc, { type TocItem } from "@/components/marketing/DocsToc";
 import { marketingMetadata } from "@/components/marketing/metadata";
 
 export const metadata = marketingMetadata({
-  title: "Quickstart",
-  description:
-    "Upload one policy and run its code checks on a repository. You need a GitHub account and a terminal.",
+  title: "Self-host FerretOps",
+  description: "Run the FerretOps app and its database on infrastructure you operate.",
   path: "/docs",
 });
 
 const TOC: TocItem[] = [
-  { id: "install", label: "Install the CLI" },
-  { id: "upload", label: "Upload a policy" },
-  { id: "hook", label: "Add the pre-commit hook" },
-  { id: "connect", label: "Connect GitHub" },
+  { id: "requirements", label: "Requirements" },
+  { id: "configure", label: "Configure" },
+  { id: "start", label: "Start the app" },
+  { id: "connect", label: "Open the app" },
 ];
 
 const STEP_H2 = "m-0 text-[1.375rem] font-semibold";
 const STEP_P = "m-0 text-[0.9375rem] leading-[1.625rem] text-pretty text-ink-200";
 
-// Terminal block: prompt in accent, success marks in ok, output notes muted. Scrolls sideways on phones.
 function Terminal({ label, children }: { label: string; children: React.ReactNode }) {
   return (
     <pre
@@ -33,84 +30,67 @@ function Terminal({ label, children }: { label: string; children: React.ReactNod
   );
 }
 
-const Prompt = () => <span className="text-fur-text">$</span>;
-const Ok = () => <span className="text-ok">✓</span>;
-const Note = ({ children }: { children: React.ReactNode }) => <span className="text-ink-300">{children}</span>;
-
 export default function DocsPage() {
   return (
     <div className="mx-auto flex w-full max-w-[80rem] flex-wrap gap-x-12 px-6">
-      <DocsSidebar />
-
       <main className="flex min-w-0 flex-[999_1_35rem] flex-wrap gap-12 pt-12 pb-24">
         <article className="flex max-w-[47.5rem] min-w-0 flex-[999_1_32.5rem] flex-col gap-7">
           <div className="flex flex-col gap-3">
-            <h1 className="m-0 font-heading text-[2.5rem] leading-[1.1] font-bold tracking-[-0.02em]">Quickstart</h1>
-            <p className="m-0 text-[1.0625rem] leading-7 text-pretty text-ink-200">
-              Upload one policy and run its code checks on a repository. You need a GitHub account and a terminal.
+            <h1 className="m-0 font-heading text-[2.5rem] leading-[1.1] font-bold tracking-[-0.02em]">
+              Run FerretOps on your infrastructure
+            </h1>
+            <p className={STEP_P}>
+              The app, API, and PostgreSQL database run as a Compose stack that you operate. The public site is a
+              landing page; it does not provide hosted accounts.
             </p>
           </div>
 
-          {/* Step 1: install and sign in. */}
-          <section id="install" className="flex flex-col gap-3">
-            <h2 className={STEP_H2}>1. Install the CLI</h2>
-            <Terminal label="Install commands">
-              <Prompt /> brew install ferretops/tap/ferret{"\n"}
-              <Prompt /> ferret login
-            </Terminal>
+          <section id="requirements" className="flex flex-col gap-3">
+            <h2 className={STEP_H2}>1. Requirements</h2>
+            <p className={STEP_P}>Install Git and Podman with a Compose provider on the host that will run FerretOps.</p>
           </section>
 
-          {/* Step 2: one document in, three rules files out. */}
-          <section id="upload" className="flex flex-col gap-3">
-            <h2 className={STEP_H2}>2. Upload a policy</h2>
+          <section id="configure" className="flex flex-col gap-3">
+            <h2 className={STEP_H2}>2. Configure the database</h2>
             <p className={STEP_P}>
-              Point the CLI at a policy, framework or questionnaire. FerretOps reads it and writes one rules file per
-              bucket into <code className="fo-mono">.ferret/</code>.
+              Clone the repository, copy the example environment file, and set the PostgreSQL credentials. Keep the
+              environment file private. LLM provider settings are optional.
             </p>
-            <Terminal label="Upload a policy">
-              <Prompt /> ferret docs add policies/access-control.pdf{"\n"}
-              <Ok /> <Note>14 code checks    →</Note> .ferret/code.yml{"\n"}
-              <Ok /> <Note>9 infra checks    →</Note> .ferret/infra.rego{"\n"}
-              <Ok /> <Note>6 people tasks    →</Note> .ferret/tasks.yml
+            <Terminal label="Clone and configure FerretOps">
+              git clone https://github.com/liitkud/ferretops.git{"\n"}
+              cd ferretops{"\n"}
+              cp .env.example .env{"\n"}
+              <span className="text-ink-300"># Edit .env and set POSTGRES_USER, POSTGRES_PASSWORD, POSTGRES_DB</span>
             </Terminal>
           </section>
 
-          {/* Step 3: local pre-commit hook. */}
-          <section id="hook" className="flex flex-col gap-3">
-            <h2 className={STEP_H2}>3. Add the pre-commit hook</h2>
+          <section id="start" className="flex flex-col gap-3">
+            <h2 className={STEP_H2}>3. Start the app</h2>
             <p className={STEP_P}>
-              Run this inside any repository. FerretOps now checks staged files against{" "}
-              <code className="fo-mono">.ferret/code.yml</code> before every commit.
+              Compose builds the frontend and API, starts PostgreSQL, and keeps the services on a private container
+              network. Put your own reverse proxy or tunnel in front of the frontend when you need remote access.
             </p>
-            <Terminal label="Install the hook">
-              <Prompt /> ferret hook install{"\n"}
-              <Ok /> <Note>pre-commit hook added to .git/hooks</Note>
+            <Terminal label="Start FerretOps with Podman Compose">
+              podman compose --env-file .env -f docker/docker-compose.yml up -d --build
             </Terminal>
           </section>
 
-          {/* Step 4: GitHub App, with the background-scan note. */}
           <section id="connect" className="flex flex-col gap-3">
-            <h2 className={STEP_H2}>4. Connect GitHub</h2>
+            <h2 className={STEP_H2}>4. Open the app</h2>
             <p className={STEP_P}>
-              Install the GitHub App to scan pull requests and history. Pick only the repositories you want covered.
+              Route your proxy to the frontend container on port 3000 and open the `/app` path. The API and database
+              stay inside the Compose network; do not publish the database port publicly.
             </p>
-            <div className="flex items-start gap-3 rounded-lg bg-info-soft px-4 py-3.5 text-[0.875rem] leading-[1.375rem] text-ink-100">
-              <Info aria-hidden="true" strokeWidth={1.5} className="mt-0.75 size-4 flex-none text-info" />
-              <span>The first history scan runs in the background. Findings appear in the dashboard as they come in.</span>
-            </div>
+            <Link href="/security" className="inline-flex min-h-11 items-center self-start text-sm font-medium">
+              Read the deployment and data notes
+            </Link>
           </section>
 
-          {/* Pager. TODO(owner): Overview and Concepts pages do not exist yet. */}
-          <div className="flex flex-wrap justify-between gap-3 border-t-hair border-line-100 pt-6">
-            <a href="#" className="fo-btn fo-btn--ghost h-11 no-underline">
-              Previous: Overview
-            </a>
-            <a href="#" className="fo-btn fo-btn--secondary h-11 no-underline">
-              Next: Concepts
-            </a>
+          <div className="border-t-hair border-line-100 pt-6 text-sm text-ink-300">
+            For source setup and development commands, see <code className="fo-mono">docs/ONBOARDING.md</code> in the
+            repository.
           </div>
         </article>
-
         <DocsToc items={TOC} />
       </main>
     </div>

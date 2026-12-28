@@ -1,6 +1,5 @@
 import Link from "next/link";
 
-const appPath = process.env.NEXT_PUBLIC_APP_VARIANT === "docker" ? "" : "/app";
 import { ArrowRight, Code, File, Server, Users, type LucideIcon } from "lucide-react";
 import s from "./home.module.css";
 
@@ -60,7 +59,7 @@ const BUCKETS: HeroBucket[] = [
       "aws/prod-deploy · 34d · ok",
       "vercel/env · 6 secrets · ok",
       "openai/api · 84d · due soon",
-      "stripe/live · 91d · rotating",
+      "production-key · 91d · review due",
     ],
     file: ".ferret/infra.rego",
     fileDelay: "3.3s",
@@ -248,7 +247,7 @@ function OutputFile({ b }: { b: HeroBucket }) {
   );
 }
 
-// Hero: headline, subhead, CTAs, then the document → buckets → files visual on one 7s loop.
+// Hero: headline, self-host call to action, and an illustrative policy workflow.
 export default function Hero() {
   return (
     <section className="relative overflow-hidden">
@@ -257,26 +256,24 @@ export default function Hero() {
           className={`${s.rise} m-0 max-w-[58.75rem] text-balance font-heading text-[clamp(2.625rem,6vw,4.75rem)] font-bold leading-none tracking-[-0.035em]`}
           style={{ animationDelay: "0.05s" }}
         >
-          Turn compliance docs into checks that actually run.
+          Run policy-driven compliance on infrastructure you operate.
         </h1>
         <p
           className={`${s.rise} m-0 max-w-[40rem] text-pretty text-[1.1875rem] leading-[1.875rem] text-ink-200`}
           style={{ animationDelay: "0.16s" }}
         >
-          Drop in your policies, frameworks and security questionnaires. FerretOps pulls out every actionable
-          requirement and sorts it into what it can scan in your code, what it can scan in your infra, and what needs
-          a person.
+          FerretOps combines policy ingestion, code scanning, and human review in a self-hosted app and API stack.
         </p>
         <div className={`${s.rise} flex flex-wrap justify-center gap-3`} style={{ animationDelay: "0.26s" }}>
           <Link
-            href={`${appPath}/sign-in?mode=sign-up`}
+            href="/docs"
             className="fo-btn fo-btn--primary h-[2.875rem] px-[1.375rem] text-[0.9375rem] no-underline"
           >
-            Upload a policy
+            View the setup guide
             <ArrowRight className="size-4" strokeWidth={1.5} aria-hidden="true" />
           </Link>
-          <Link href="/docs" className="fo-btn fo-btn--secondary h-[2.875rem] px-[1.375rem] text-[0.9375rem] no-underline">
-            Read the docs
+          <Link href="/security" className="fo-btn fo-btn--secondary h-[2.875rem] px-[1.375rem] text-[0.9375rem] no-underline">
+            Deployment and data
           </Link>
         </div>
 
@@ -291,6 +288,7 @@ export default function Hero() {
             <OutputFile key={b.file} b={b} />
           ))}
         </div>
+        <p className="m-0 text-xs text-ink-300">Illustration with sample policy text, requirements, and findings.</p>
       </div>
     </section>
   );

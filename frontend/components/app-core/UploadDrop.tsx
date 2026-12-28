@@ -3,8 +3,7 @@
 import { useState } from "react";
 import { Upload } from "lucide-react";
 
-// Upload drop zone (Documents.dc.html #upload). Picking or dropping a file confirms it with an
-// "Uploaded · reading" row. The backend is not wired, so nothing is sent anywhere.
+// File picker preview. Upload requests are not connected on this screen.
 export default function UploadDrop() {
   const [name, setName] = useState("");
   const [over, setOver] = useState(false);
@@ -35,8 +34,8 @@ export default function UploadDrop() {
         }`}
       >
         <span className="flex flex-col gap-1">
-          <span className="text-[0.9375rem] font-semibold">Drop a document here</span>
-          <span className="mute text-sm">PDF, DOCX or XLSX, up to [N] MB. Scanned PDFs are read with OCR.</span>
+          <span className="text-[0.9375rem] font-semibold">Choose a policy file</span>
+          <span className="mute text-sm">PDF or Markdown. Image-only PDFs are not supported.</span>
         </span>
         <span className="btn btn-s">
           <Upload aria-hidden="true" className="ic" />
@@ -44,7 +43,7 @@ export default function UploadDrop() {
         </span>
         <input
           type="file"
-          accept=".pdf,.docx,.xlsx"
+          accept=".pdf,.md,.markdown"
           onChange={(e) => pick(e.target.files)}
           className="absolute h-[0.0625rem] w-[0.0625rem] opacity-0"
         />
@@ -56,14 +55,9 @@ export default function UploadDrop() {
           <div className="box flex flex-col gap-2.5 px-5 py-4">
             <div className="flex flex-wrap justify-between gap-2 text-sm">
               <span className="font-medium break-all">{name}</span>
-              <span className="s-info">Uploaded · reading page 1</span>
+              <span className="s-info">Selected · not uploaded</span>
             </div>
-            <div aria-hidden="true" className="h-1 overflow-hidden rounded-pill bg-line-100">
-              <span className="block h-full w-[8%] bg-info" />
-            </div>
-            <span className="mute text-sm">
-              You can leave this page. Requirements show up for review when reading finishes.
-            </span>
+            <span className="mute text-sm">File upload is not connected on this screen.</span>
           </div>
         )}
       </div>
