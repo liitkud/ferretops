@@ -1,4 +1,6 @@
 import Link from "next/link";
+
+const appPath = process.env.NEXT_PUBLIC_APP_VARIANT === "docker" ? "" : "/app";
 import { ArrowRight, Code, File, Server, Users, type LucideIcon } from "lucide-react";
 import s from "./home.module.css";
 
@@ -267,7 +269,7 @@ export default function Hero() {
         </p>
         <div className={`${s.rise} flex flex-wrap justify-center gap-3`} style={{ animationDelay: "0.26s" }}>
           <Link
-            href="/sign-in?mode=sign-up"
+            href={`${appPath}/sign-in?mode=sign-up`}
             className="fo-btn fo-btn--primary h-[2.875rem] px-[1.375rem] text-[0.9375rem] no-underline"
           >
             Upload a policy

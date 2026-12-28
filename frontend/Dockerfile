@@ -31,8 +31,14 @@ ENV NODE_ENV=production
 ENV NEXT_TELEMETRY_DISABLED=1
 
 # Accept build arg and pass as env var for Next.js
-ARG NEXT_PUBLIC_API_URL=http://localhost:8000
+ARG NEXT_PUBLIC_API_URL=/app/api
 ENV NEXT_PUBLIC_API_URL=${NEXT_PUBLIC_API_URL}
+ARG NEXT_PUBLIC_APP_URL=https://ferretops.kuyacarlo.dev/app
+ENV NEXT_PUBLIC_APP_URL=${NEXT_PUBLIC_APP_URL}
+ARG NEXT_PUBLIC_APP_VARIANT=docker
+ENV NEXT_PUBLIC_APP_VARIANT=${NEXT_PUBLIC_APP_VARIANT}
+ARG NEXT_BASE_PATH=/app
+ENV NEXT_BASE_PATH=${NEXT_BASE_PATH}
 
 RUN corepack enable pnpm && pnpm config set ignore-scripts false
 
@@ -51,6 +57,8 @@ ENV NODE_ENV=production
 ENV PORT=3000
 ENV HOSTNAME="0.0.0.0"
 ENV NEXT_TELEMETRY_DISABLED=1
+ARG NEXT_BASE_PATH=/app
+ENV NEXT_BASE_PATH=${NEXT_BASE_PATH}
 
 # Copy built application (without standalone)
 COPY --from=builder --chown=node:node /app/public ./public

@@ -14,6 +14,7 @@ app.add_middleware(
     allow_origins=[
         "http://localhost:3000",
         "https://comply.kuyacarlo.dev",
+        "https://ferretops.kuyacarlo.dev",
     ],  # Allows all origins
     allow_credentials=True,
     allow_methods=["*"],  # Allows all methods

@@ -8,6 +8,8 @@ const packageJson = JSON.parse(
 const nextConfig = readFileSync(join(root, "next.config.ts"), "utf8");
 const wranglerConfig = readFileSync(join(root, "wrangler.jsonc"), "utf8");
 const openNextConfig = readFileSync(join(root, "open-next.config.ts"), "utf8");
+const workerEntryPath = join(root, "cloudflare", "worker-wrapper.mjs");
+const workerEntry = readFileSync(workerEntryPath, "utf8");
 
 const requiredScripts = [
   "build",
@@ -48,14 +50,20 @@ if (!existsSync(join(root, "node_modules", "wrangler", "package.json"))) {
 }
 
 for (const expected of [
-  '"main": ".open-next/worker.js"',
+  '"main": "cloudflare/worker-wrapper.mjs"',
   '"directory": ".open-next/assets"',
   '"compatibility_date": "2026-08-20"',
   '"nodejs_compat"',
+  '"pattern": "ferretops.kuyacarlo.dev"',
+  '"APP_ORIGIN": "https://ferretops-origin.kuyacarlo.dev"',
 ]) {
   if (!wranglerConfig.includes(expected)) {
     throw new Error(`Wrangler config is missing ${expected}`);
   }
+}
+
+if (!workerEntry.includes('../.open-next/worker.js')) {
+  throw new Error("Cloudflare Worker wrapper does not load the OpenNext Worker");
 }
 
 if (!openNextConfig.includes("defineCloudflareConfig")) {
