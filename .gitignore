@@ -39,6 +39,9 @@ wheels/
 
 # Environmental Variables
 .env
+.env.*
+!.env.example
+!.env.tunnel.example
 
 # Sample files
 *.sql
