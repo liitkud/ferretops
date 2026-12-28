@@ -114,19 +114,23 @@ The landing page and product app use separate runtimes:
 - `comply.kuyacarlo.dev` remains the independent ComplyAigent deployment and
   must not be rebound to the FerretOPS Worker.
 
-The repository's `docker/docker-compose.yml` adds a dedicated `cloudflared`
-service. It requires a private repository-root `.env` containing the database
-settings and a separate private `.env.tunnel` containing only `TUNNEL_TOKEN`.
-The separate file keeps the tunnel credential out of the backend container.
-Neither secret file is stored in Git. The existing host tunnel connector and
-its other routes must remain untouched.
+The Compose project creates the private Podman network `ferretops-app` for
+PostgreSQL, backend, and frontend. The dedicated tunnel runs as a user Quadlet,
+outside the application Compose project. This keeps its long-lived token out
+of the backend container and leaves the host's existing tunnel connector and
+routes untouched.
 
-On the deployment host, copy `.env.example` to `.env` and
-`.env.tunnel.example` to `.env.tunnel`, fill the required values, and run
-Compose from the repository root with an explicit app env file:
+On the deployment host, copy `.env.example` to `.env` and fill the database
+settings. Put only `TUNNEL_TOKEN` in
+`/home/kaoru/.config/containers/secrets/ferretops-tunnel.env` with mode 0600.
+Install the Quadlet and start the application stack:
 
 ```bash
 podman compose --env-file .env -f docker/docker-compose.yml up -d --build
+install -D -m 0644 deploy/quadlet/ferretops-tunnel.container \
+  ~/.config/containers/systemd/ferretops-tunnel.container
+systemctl --user daemon-reload
+systemctl --user enable --now ferretops-tunnel.service
 ```
 
 ## Verified Worker
