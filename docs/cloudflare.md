@@ -129,8 +129,11 @@ Install the Quadlet and start the application stack:
 podman compose --env-file .env -f docker/docker-compose.yml up -d --build
 install -D -m 0644 deploy/quadlet/ferretops-tunnel.container \
   ~/.config/containers/systemd/ferretops-tunnel.container
+mkdir -p ~/.config/containers/systemd/default.target.wants
+ln -sfn ../ferretops-tunnel.container \
+  ~/.config/containers/systemd/default.target.wants/ferretops-tunnel.container
 systemctl --user daemon-reload
-systemctl --user enable --now ferretops-tunnel.service
+systemctl --user start ferretops-tunnel.service
 ```
 
 ## Verified Worker
