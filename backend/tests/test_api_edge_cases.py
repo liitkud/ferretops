@@ -22,7 +22,7 @@ def _make_rule(session: Session, **overrides) -> GovernanceRule:
     session.add(task)
     session.commit()
     session.refresh(task)
-    fields = {
+    fields: dict[str, object] = {
         "task_id": task.id,
         "type": RuleType.A1_SCANNABLE,
         "impact_radius": ImpactRadius.CODE_BASE,
@@ -31,7 +31,7 @@ def _make_rule(session: Session, **overrides) -> GovernanceRule:
         "content": "Rule content",
     }
     fields.update(overrides)
-    rule = GovernanceRule(**fields)
+    rule = GovernanceRule.model_validate(fields)
     session.add(rule)
     session.commit()
     session.refresh(rule)
