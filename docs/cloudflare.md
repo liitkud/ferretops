@@ -116,11 +116,14 @@ The landing page and product app use separate runtimes:
 
 The repository's `docker/docker-compose.yml` adds a dedicated `cloudflared`
 service. It requires a private repository-root `.env` containing the database
-settings and `TUNNEL_TOKEN`; the token is not stored in Git. The existing host
-tunnel connector and its other routes must remain untouched.
+settings and a separate private `.env.tunnel` containing only `TUNNEL_TOKEN`.
+The separate file keeps the tunnel credential out of the backend container.
+Neither secret file is stored in Git. The existing host tunnel connector and
+its other routes must remain untouched.
 
-On the deployment host, fill the required values in `.env` and run Compose
-from the repository root with an explicit env file:
+On the deployment host, copy `.env.example` to `.env` and
+`.env.tunnel.example` to `.env.tunnel`, fill the required values, and run
+Compose from the repository root with an explicit app env file:
 
 ```bash
 podman compose --env-file .env -f docker/docker-compose.yml up -d --build
