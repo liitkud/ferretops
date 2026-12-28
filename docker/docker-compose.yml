@@ -2,29 +2,28 @@ services:
   postgres:
     image: docker.io/pgvector/pgvector:pg16
     environment:
-      POSTGRES_USER: ${POSTGRES_USER:-ferret}
-      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-ferretops2026}
-      POSTGRES_DB: ${POSTGRES_DB:-ferretops}
-    ports:
-      - "5432:5432"
+      POSTGRES_USER: ${POSTGRES_USER:?Set POSTGRES_USER in .env}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?Set POSTGRES_PASSWORD in .env}
+      POSTGRES_DB: ${POSTGRES_DB:?Set POSTGRES_DB in .env}
     volumes:
       - pgdata_prod:/var/lib/postgresql/data
     healthcheck:
-      test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_USER:-ferret} -d ${POSTGRES_DB:-ferretops}"]
+      test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_USER:?Set POSTGRES_USER in .env} -d ${POSTGRES_DB:?Set POSTGRES_DB in .env}"]
       interval: 10s
       timeout: 5s
       retries: 3
     restart: unless-stopped
 
   backend:
-    image: ghcr.io/liitkud/ferretops-backend:canary
-    ports:
-      - "8000:8000"
+    image: ferretops-backend:local
+    build:
+      context: ../backend
+      dockerfile: Dockerfile
     user: root
     env_file:
       - ../.env
     environment:
-      DATABASE_URL: postgresql://${POSTGRES_USER:-ferret}:${POSTGRES_PASSWORD:-ferretops2026}@postgres:5432/${POSTGRES_DB:-ferretops}
+      DATABASE_URL: postgresql://${POSTGRES_USER:?Set POSTGRES_USER in .env}:${POSTGRES_PASSWORD:?Set POSTGRES_PASSWORD in .env}@postgres:5432/${POSTGRES_DB:?Set POSTGRES_DB in .env}
       PROJECT_NAME: FerretOPS
       LOG_LEVEL: INFO
       ENVIRONMENT: production
@@ -35,14 +34,30 @@ services:
     restart: unless-stopped
 
   frontend:
-    image: ghcr.io/liitkud/ferretops-frontend:canary
-    ports:
-      - "3000:3000"
+    image: ferretops-frontend:local
+    build:
+      context: ../frontend
+      dockerfile: Dockerfile
+      args:
+        NEXT_BASE_PATH: /app
+        NEXT_PUBLIC_API_URL: /app/api
+        NEXT_PUBLIC_APP_URL: https://ferretops.kuyacarlo.dev/app
+        NEXT_PUBLIC_APP_VARIANT: docker
     environment:
-      NEXT_PUBLIC_API_URL: ${NEXT_PUBLIC_API_URL:-http://localhost:8000}
+      BACKEND_URL: http://backend:8000
       NODE_ENV: production
     depends_on:
       - backend
+    restart: unless-stopped
+
+  tunnel:
+    image: docker.io/cloudflare/cloudflared:latest
+    container_name: ferretops_tunnel
+    command: ["tunnel", "--no-autoupdate", "run"]
+    env_file:
+      - ../.env
+    depends_on:
+      - frontend
     restart: unless-stopped
 
 volumes:

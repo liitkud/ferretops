@@ -100,20 +100,43 @@ deployment environment or the provider's local configuration. Do not commit an
 account ID, token, or authenticated state. This repository does not run the
 guard or a deploy as part of its compatibility check.
 
+## FerretOPS Deployment Shape
+
+The landing page and product app use separate runtimes:
+
+- `ferretops.kuyacarlo.dev` is the `ferretops-frontend` Worker and serves the
+  landing page.
+- `/app/*` is forwarded by that Worker to `ferretops-origin.kuyacarlo.dev`.
+- `ferretops-origin.kuyacarlo.dev` is a Cloudflare Tunnel hostname pointing to
+  the Docker frontend at `http://frontend:3000` on the private Compose network.
+- The Docker frontend is built with Next.js `basePath=/app`; its same-origin API
+  route forwards to the backend container.
+- `comply.kuyacarlo.dev` remains the independent ComplyAigent deployment and
+  must not be rebound to the FerretOPS Worker.
+
+The repository's `docker/docker-compose.yml` adds a dedicated `cloudflared`
+service. It requires a private repository-root `.env` containing the database
+settings and `TUNNEL_TOKEN`; the token is not stored in Git. The existing host
+tunnel connector and its other routes must remain untouched.
+
+On the deployment host, fill the required values in `.env` and run Compose
+from the repository root with an explicit env file:
+
+```bash
+podman compose --env-file .env -f docker/docker-compose.yml up -d --build
+```
+
 ## Verified Worker
 
-The frontend Worker is deployed at:
+The previous frontend Worker was deployed at:
 
 ```text
 https://ferretops.kuyacarlo.workers.dev
 ```
 
-Verified after deployment:
+Its old `workers.dev` checks do not verify the custom-domain and Docker-origin
+architecture above. Re-verify all three routes after that deployment is live:
 
-- `/` returns HTTP 200.
-- `/landing` returns HTTP 200.
-- `/dashboard` returns HTTP 200.
-
-The backend remains self-hosted. `/api/health` returns HTTP 404 until a backend
-origin or same-origin proxy is configured for the Worker. Do not treat the
-public dashboard shell as proof that the remote API is connected.
+- `/` serves the landing page.
+- `/app` serves the Dockerized product app.
+- `/app/api/health` reaches the product backend and reports its health.

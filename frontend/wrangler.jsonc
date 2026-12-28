@@ -1,7 +1,13 @@
 {
   "$schema": "https://unpkg.com/wrangler@4.124.0/config-schema.json",
-  "name": "ferretops",
-  "main": ".open-next/worker.js",
+  "name": "ferretops-frontend",
+  "main": "cloudflare/worker-wrapper.mjs",
+  "routes": [
+    { "pattern": "ferretops.kuyacarlo.dev", "custom_domain": true }
+  ],
+  "vars": {
+    "APP_ORIGIN": "https://ferretops-origin.kuyacarlo.dev"
+  },
   "assets": {
     "directory": ".open-next/assets",
     "binding": "ASSETS"
