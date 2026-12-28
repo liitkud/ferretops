@@ -3,7 +3,6 @@
 import { useRef, useState } from "react";
 import AccountTab from "./AccountTab";
 import ApiKeysTab from "./ApiKeysTab";
-import BillingTab from "./BillingTab";
 import IntegrationsTab from "./IntegrationsTab";
 import MembersTab from "./MembersTab";
 import NotificationsTab from "./NotificationsTab";
@@ -14,7 +13,6 @@ const PANELS: Record<SettingsTabId, React.ComponentType> = {
   account: AccountTab,
   workspace: WorkspaceTab,
   members: MembersTab,
-  billing: BillingTab,
   notifications: NotificationsTab,
   "api-keys": ApiKeysTab,
   integrations: IntegrationsTab,

@@ -6,7 +6,7 @@ import { toSettingsTab } from "@/components/settings/tabs";
 
 export const metadata: Metadata = { title: "Settings" };
 
-// Settings (Settings.dc.html, spec §5): seven tabs, linkable as /settings?tab=<id>.
+// Settings tabs are linkable as /settings?tab=<id>.
 export default async function SettingsPage({
   searchParams,
 }: {

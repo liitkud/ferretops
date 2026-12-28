@@ -6,10 +6,9 @@ const appPath = process.env.NEXT_PUBLIC_APP_VARIANT === "docker" ? "" : "/app";
 import { usePathname } from "next/navigation";
 import Logo from "./Logo";
 
-export type NavPage = "home" | "pricing" | "security" | "docs";
+export type NavPage = "home" | "security" | "docs";
 
 const LINKS: { id: NavPage; label: string; href: string }[] = [
-  { id: "pricing", label: "Pricing", href: "/pricing" },
   { id: "security", label: "Security", href: "/security" },
   { id: "docs", label: "Docs", href: "/docs" },
 ];
@@ -18,7 +17,7 @@ function pageFromPath(path: string): NavPage {
   return LINKS.find((l) => path === l.href || path.startsWith(`${l.href}/`))?.id ?? "home";
 }
 
-// Marketing header (Nav.dc.html): logo, Pricing / Security / Docs, Sign in + Start free.
+// Marketing header: logo, Security / Docs, and sign in.
 // `active` overrides the page detected from the URL.
 export default function Nav({ active }: { active?: NavPage }) {
   const pathname = usePathname();
@@ -45,9 +44,6 @@ export default function Nav({ active }: { active?: NavPage }) {
         <div className="flex items-center gap-2">
           <Link href={`${appPath}/sign-in`} className="fo-btn fo-btn--ghost h-11">
             Sign in
-          </Link>
-          <Link href={`${appPath}/sign-in?mode=sign-up`} className="fo-btn fo-btn--primary h-11">
-            Start free
           </Link>
         </div>
       </div>

@@ -23,7 +23,6 @@ export const SITE_ROUTES = [
   "/settings?tab=account",
   "/settings?tab=workspace",
   "/settings?tab=members",
-  "/settings?tab=billing",
   "/settings?tab=notifications",
   "/settings?tab=api-keys",
   "/settings?tab=integrations",

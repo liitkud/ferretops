@@ -2,7 +2,7 @@ import Link from "next/link";
 
 const appPath = process.env.NEXT_PUBLIC_APP_VARIANT === "docker" ? "" : "/app";
 
-// Closing call to action: same primary action as the hero, plus pricing.
+// Closing call to action: same primary action as the hero.
 export default function ClosingCta() {
   return (
     <section className="relative overflow-hidden border-t-hair border-line-100">
@@ -19,9 +19,6 @@ export default function ClosingCta() {
             className="fo-btn fo-btn--primary h-[2.875rem] px-[1.375rem] text-[0.9375rem] no-underline"
           >
             Upload a policy
-          </Link>
-          <Link href="/pricing" className="fo-btn fo-btn--secondary h-[2.875rem] px-[1.375rem] text-[0.9375rem] no-underline">
-            See pricing
           </Link>
         </div>
       </div>
