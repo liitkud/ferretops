@@ -1,8 +1,8 @@
 import type { Metadata } from "next";
-import VerifyFlow from "@/components/auth/VerifyFlow";
+import { redirect } from "next/navigation";
 
-export const metadata: Metadata = { title: "Verify email" };
+export const metadata: Metadata = { title: "Self-host FerretOps" };
 
 export default function VerifyPage() {
-  return <VerifyFlow />;
+  redirect("/docs");
 }

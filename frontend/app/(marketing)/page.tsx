@@ -1,6 +1,5 @@
 import type { Metadata } from "next";
 import Hero from "@/components/home/Hero";
-import ProductTabs from "@/components/home/ProductTabs";
 import HowItWorks from "@/components/home/HowItWorks";
 import Developer from "@/components/home/Developer";
 import ClosingCta from "@/components/home/ClosingCta";
@@ -19,7 +18,6 @@ export default function HomePage() {
   return (
     <main>
       <Hero />
-      <ProductTabs />
       <HowItWorks />
       <Developer />
       <ClosingCta />
